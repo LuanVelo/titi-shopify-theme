@@ -1,0 +1,27 @@
+{%- comment -%}
+  Snippet: process-block.liquid
+  Um passo do processo de produção 3D.
+  Variáveis:
+    - step_number  (ex: "01")
+    - step_title   (ex: "Design")
+    - step_text    (ex: "Cada peça começa com...")
+    - step_icon    (ex: 'search' — nome do ícone no snippet icon.liquid)
+{%- endcomment -%}
+
+<div class="process-block" data-animate data-animate-delay="{{ step_number }}">
+  <div class="process-block__number text-mono text-muted">
+    {{ step_number }}
+  </div>
+
+  {%- if step_icon != blank -%}
+    <div class="process-block__icon">
+      {%- render 'icon', icon: step_icon -%}
+    </div>
+  {%- endif -%}
+
+  <h3 class="process-block__title">{{ step_title }}</h3>
+
+  {%- if step_text != blank -%}
+    <p class="process-block__text text-muted">{{ step_text }}</p>
+  {%- endif -%}
+</div>

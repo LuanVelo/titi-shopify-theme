@@ -1,0 +1,224 @@
+{%- liquid
+  assign logo           = settings.logo
+  assign logo_width     = settings.logo_width | default: 80
+  assign nav_menu       = section.settings.menu
+  assign show_transparent = section.settings.header_transparent
+-%}
+
+<header
+  class="header{% if show_transparent and template.name == 'index' %} header--transparent{% endif %}"
+  id="site-header"
+  role="banner"
+>
+  <div class="container">
+    <div class="header__inner">
+
+      <!-- ── Logo ──────────────────────────────────────── -->
+      <a
+        href="{{ routes.root_url }}"
+        class="header__logo"
+        aria-label="{{ shop.name }}"
+      >
+        {%- if logo != blank -%}
+          <img
+            src="{{ logo | image_url: width: logo_width | times: 2 }}"
+            alt="{{ shop.name }}"
+            width="{{ logo_width }}"
+            height="auto"
+            loading="eager"
+          >
+        {%- else -%}
+          <span class="header__logo-text">{{ shop.name }}</span>
+        {%- endif -%}
+      </a>
+
+      <!-- ── Navegação Desktop ──────────────────────────── -->
+      {%- if nav_menu != blank -%}
+        <nav
+          class="header__nav hide-mobile"
+          aria-label="{{ 'sections.header.nav_label' | t }}"
+        >
+          <ul class="header__nav-list" role="list">
+            {%- for link in nav_menu.links -%}
+              <li class="header__nav-item" role="listitem">
+                {%- if link.links != blank -%}
+
+                  <!-- Dropdown -->
+                  <button
+                    class="header__nav-link header__nav-link--dropdown{% if link.active %} header__nav-link--active{% endif %}"
+                    aria-expanded="false"
+                    aria-haspopup="true"
+                  >
+                    {{- link.title -}}
+                    {%- render 'icon', icon: 'chevron-down' -%}
+                  </button>
+
+                  <ul class="header__dropdown" role="list">
+                    {%- for child_link in link.links -%}
+                      <li role="listitem">
+                        <a
+                          href="{{ child_link.url }}"
+                          class="header__dropdown-link{% if child_link.active %} header__dropdown-link--active{% endif %}"
+                          {% if child_link.current %}aria-current="page"{% endif %}
+                        >
+                          {{ child_link.title }}
+                        </a>
+                      </li>
+                    {%- endfor -%}
+                  </ul>
+
+                {%- else -%}
+
+                  <a
+                    href="{{ link.url }}"
+                    class="header__nav-link{% if link.active %} header__nav-link--active{% endif %}"
+                    {% if link.current %}aria-current="page"{% endif %}
+                  >
+                    {{ link.title }}
+                  </a>
+
+                {%- endif -%}
+              </li>
+            {%- endfor -%}
+          </ul>
+        </nav>
+      {%- endif -%}
+
+      <!-- ── Ações ─────────────────────────────────────── -->
+      <div class="header__actions">
+
+        <!-- Busca -->
+        <button
+          class="header__action-btn"
+          aria-label="{{ 'sections.header.search' | t }}"
+          data-action="open-search"
+        >
+          {%- render 'icon', icon: 'search' -%}
+        </button>
+
+        <!-- Conta (desktop) -->
+        <a
+          href="{{ routes.account_url }}"
+          class="header__action-btn hide-mobile"
+          aria-label="{{ 'sections.header.account' | t }}"
+        >
+          {%- render 'icon', icon: 'account' -%}
+        </a>
+
+        <!-- Carrinho -->
+        <a
+          href="{{ routes.cart_url }}"
+          class="header__action-btn header__cart"
+          aria-label="{{ 'sections.header.cart' | t }} ({{ cart.item_count }})"
+          id="cart-icon"
+        >
+          {%- render 'icon', icon: 'cart' -%}
+          {%- if cart.item_count > 0 -%}
+            <span class="header__cart-count" aria-hidden="true">
+              {{ cart.item_count }}
+            </span>
+          {%- endif -%}
+        </a>
+
+        <!-- Menu hamburguer (mobile) -->
+        <button
+          class="header__action-btn hide-desktop"
+          aria-label="{{ 'sections.header.menu' | t }}"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+          data-action="open-drawer"
+        >
+          {%- render 'icon', icon: 'menu' -%}
+        </button>
+
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ── Drawer Mobile ─────────────────────────────────────────── -->
+<div
+  id="mobile-drawer"
+  class="drawer"
+  aria-hidden="true"
+  role="dialog"
+  aria-modal="true"
+  aria-label="{{ 'sections.header.menu' | t }}"
+>
+  <div class="drawer__overlay" data-action="close-drawer" aria-hidden="true"></div>
+
+  <div class="drawer__panel">
+
+    <div class="drawer__header">
+      <span class="drawer__title">{{ shop.name }}</span>
+      <button
+        class="drawer__close"
+        aria-label="{{ 'general.close' | t }}"
+        data-action="close-drawer"
+      >
+        {%- render 'icon', icon: 'close' -%}
+      </button>
+    </div>
+
+    {%- if nav_menu != blank -%}
+      <nav class="drawer__nav" aria-label="{{ 'sections.header.nav_label' | t }}">
+        <ul class="drawer__nav-list" role="list">
+          {%- for link in nav_menu.links -%}
+            <li class="drawer__nav-item" role="listitem">
+              <a
+                href="{{ link.url }}"
+                class="drawer__nav-link{% if link.active %} is-active{% endif %}"
+                {% if link.current %}aria-current="page"{% endif %}
+              >
+                {{ link.title }}
+              </a>
+              {%- if link.links != blank -%}
+                <ul class="drawer__subnav" role="list">
+                  {%- for child_link in link.links -%}
+                    <li role="listitem">
+                      <a
+                        href="{{ child_link.url }}"
+                        class="drawer__subnav-link{% if child_link.active %} is-active{% endif %}"
+                      >
+                        {{ child_link.title }}
+                      </a>
+                    </li>
+                  {%- endfor -%}
+                </ul>
+              {%- endif -%}
+            </li>
+          {%- endfor -%}
+        </ul>
+      </nav>
+    {%- endif -%}
+
+    <div class="drawer__footer">
+      <a href="{{ routes.account_url }}" class="drawer__account-link">
+        {%- render 'icon', icon: 'account' -%}
+        {{ 'sections.header.account' | t }}
+      </a>
+    </div>
+
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Header",
+  "class": "section-header",
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu de navegação",
+      "default": "main-menu"
+    },
+    {
+      "type": "checkbox",
+      "id": "header_transparent",
+      "label": "Transparente sobre o hero (Homepage)",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

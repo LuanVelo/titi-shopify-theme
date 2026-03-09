@@ -1,0 +1,123 @@
+<section class="section collection-split">
+  <div class="collection-split__grid">
+
+    {%- for i in (1..2) -%}
+      {%- liquid
+        assign img_key   = 'image_'      | append: i
+        assign title_key = 'title_'      | append: i
+        assign text_key  = 'text_'       | append: i
+        assign url_key   = 'url_'        | append: i
+        assign label_key = 'cta_label_'  | append: i
+      -%}
+      <div class="collection-split__item" data-animate>
+        {%- if section.settings[img_key] != blank -%}
+          <a href="{{ section.settings[url_key] }}" class="collection-split__link" tabindex="-1" aria-hidden="true">
+            <img
+              src="{{ section.settings[img_key] | image_url: width: 800 }}"
+              alt="{{ section.settings[img_key].alt | escape | default: section.settings[title_key] }}"
+              class="collection-split__image object-cover"
+              loading="lazy"
+              width="800"
+              height="1000"
+            >
+          </a>
+        {%- endif -%}
+        <div class="collection-split__overlay"></div>
+        <div class="collection-split__content">
+          {%- if section.settings[title_key] != blank -%}
+            <h2 class="collection-split__title text-display">
+              {{ section.settings[title_key] }}
+            </h2>
+          {%- endif -%}
+          {%- if section.settings[text_key] != blank -%}
+            <p class="collection-split__text text-muted">{{ section.settings[text_key] }}</p>
+          {%- endif -%}
+          {%- if section.settings[url_key] != blank -%}
+            <a href="{{ section.settings[url_key] }}" class="btn btn--ghost collection-split__cta">
+              {{ section.settings[label_key] | default: 'Ver coleção' }}
+              {%- render 'icon', icon: 'arrow-right' -%}
+            </a>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endfor -%}
+
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Coleções Split",
+  "tag": "section",
+  "class": "section-collection-split",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Coleção 1"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_1",
+      "label": "Imagem"
+    },
+    {
+      "type": "text",
+      "id": "title_1",
+      "label": "Título",
+      "default": "Pendentes"
+    },
+    {
+      "type": "text",
+      "id": "text_1",
+      "label": "Descrição"
+    },
+    {
+      "type": "url",
+      "id": "url_1",
+      "label": "Link da coleção"
+    },
+    {
+      "type": "text",
+      "id": "cta_label_1",
+      "label": "Texto do botão",
+      "default": "Ver pendentes"
+    },
+    {
+      "type": "header",
+      "content": "Coleção 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_2",
+      "label": "Imagem"
+    },
+    {
+      "type": "text",
+      "id": "title_2",
+      "label": "Título",
+      "default": "Arandelas"
+    },
+    {
+      "type": "text",
+      "id": "text_2",
+      "label": "Descrição"
+    },
+    {
+      "type": "url",
+      "id": "url_2",
+      "label": "Link da coleção"
+    },
+    {
+      "type": "text",
+      "id": "cta_label_2",
+      "label": "Texto do botão",
+      "default": "Ver arandelas"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Coleções Split"
+    }
+  ]
+}
+{% endschema %}

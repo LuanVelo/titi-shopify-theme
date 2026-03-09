@@ -1,0 +1,119 @@
+{
+  "sections": {
+    "hero-video": {
+      "type": "hero-video",
+      "settings": {
+        "heading": "Luz que é obra de arte",
+        "subheading": "Luminárias exclusivas produzidas com impressão 3D",
+        "label": "Design & Tecnologia",
+        "cta_label": "Ver coleção",
+        "min_height": 100,
+        "overlay_opacity": 50
+      }
+    },
+    "featured-statement": {
+      "type": "featured-statement",
+      "settings": {
+        "label": "Nossa filosofia",
+        "statement": "Cada luminária nasce de um arquivo digital e ganha vida camada por camada — um processo tão único quanto a peça que ele cria.",
+        "surface": false
+      }
+    },
+    "featured-collection": {
+      "type": "featured-collection",
+      "settings": {
+        "label": "Destaques",
+        "heading": "Peças em destaque",
+        "products_limit": 4,
+        "surface": false
+      }
+    },
+    "process-teaser": {
+      "type": "process-teaser",
+      "settings": {
+        "label": "Como fazemos",
+        "heading": "Do arquivo à luminária",
+        "subheading": "Cada peça passa por um processo preciso de design e impressão 3D.",
+        "step_1_title": "Design",
+        "step_1_text": "Cada luminária começa como um modelo 3D, desenhado com foco em forma e funcionalidade.",
+        "step_2_title": "Impressão",
+        "step_2_text": "Impressão camada por camada em filamento de alta qualidade. Cada peça leva horas para ser concluída.",
+        "step_3_title": "Acabamento",
+        "step_3_text": "Lixamento, limpeza e instalação da parte elétrica. Pronta para iluminar o seu espaço.",
+        "cta_label": "Conheça o processo completo",
+        "cta_url": "/pages/processo"
+      }
+    },
+    "collection-split": {
+      "type": "collection-split",
+      "settings": {
+        "title_1": "Pendentes",
+        "cta_label_1": "Ver pendentes",
+        "title_2": "Arandelas",
+        "cta_label_2": "Ver arandelas"
+      }
+    },
+    "editorial-image": {
+      "type": "editorial-image",
+      "settings": {
+        "heading": "A peça perfeita para o seu espaço",
+        "cta_label": "Ver catálogo",
+        "cta_url": "/collections/all"
+      }
+    },
+    "testimonials": {
+      "type": "testimonials",
+      "settings": {
+        "label": "Clientes",
+        "heading": "O que dizem sobre nós"
+      },
+      "blocks": {
+        "testimonial_1": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "A luminária transformou completamente o ambiente. Cada detalhe é perfeito.",
+            "author": "Ana Paula M.",
+            "location": "Arquiteta, São Paulo"
+          }
+        },
+        "testimonial_2": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "Impressionante a qualidade da impressão. Chegou embalada com muito cuidado.",
+            "author": "Ricardo F.",
+            "location": "Designer de Interiores, Rio de Janeiro"
+          }
+        },
+        "testimonial_3": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "Já é minha terceira compra. Todos os meus clientes perguntam sobre as luminárias.",
+            "author": "Beatriz L.",
+            "location": "Decoradora, Belo Horizonte"
+          }
+        }
+      },
+      "blocks_order": ["testimonial_1", "testimonial_2", "testimonial_3"]
+    },
+    "newsletter": {
+      "type": "newsletter",
+      "settings": {
+        "label": "Fique por dentro",
+        "heading": "Seja o primeiro a saber",
+        "subheading": "Novos lançamentos, edições limitadas e histórias por trás das peças.",
+        "placeholder": "seu@email.com",
+        "button_label": "Inscrever"
+      }
+    }
+  },
+  "order": [
+    "hero-video",
+    "featured-statement",
+    "featured-collection",
+    "process-teaser",
+    "collection-split",
+    "editorial-image",
+    "testimonials",
+    "newsletter"
+  ]
+}

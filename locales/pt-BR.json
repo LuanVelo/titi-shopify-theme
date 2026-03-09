@@ -1,0 +1,146 @@
+{
+  "general": {
+    "close":    "Fechar",
+    "loading":  "Carregando...",
+    "or":       "ou",
+    "required": "Obrigatório"
+  },
+
+  "accessibility": {
+    "skip_to_content": "Pular para o conteúdo principal"
+  },
+
+  "sections": {
+    "header": {
+      "nav_label":   "Navegação principal",
+      "search":      "Buscar",
+      "account":     "Minha conta",
+      "cart":        "Carrinho",
+      "menu":        "Menu",
+      "close_menu":  "Fechar menu"
+    },
+    "footer": {
+      "nav_title":              "Navegação",
+      "support_title":          "Suporte",
+      "newsletter_title":       "Novidades",
+      "newsletter_text":        "Seja o primeiro a saber sobre novos lançamentos e edições limitadas.",
+      "newsletter_placeholder": "seu@email.com",
+      "newsletter_label":       "Seu endereço de e-mail",
+      "newsletter_submit":      "Inscrever-se",
+      "newsletter_success":     "Obrigado! Você receberá nossas novidades em breve."
+    }
+  },
+
+  "products": {
+    "product": {
+      "add_to_cart":            "Encomendar peça",
+      "sold_out":               "Esgotado",
+      "unavailable":            "Indisponível",
+      "quantity":               "Quantidade",
+      "description":            "Descrição",
+      "specifications":         "Especificações",
+      "care":                   "Cuidados",
+      "shipping":               "Envio e produção",
+      "production_time":        "Produzido em ~{{ days }} dias",
+      "made_to_order":          "Produção sob demanda",
+      "limited_edition":        "Edição limitada",
+      "related_products":       "Você também pode gostar",
+      "wishlist":               "Adicionar à lista de desejos"
+    },
+    "general": {
+      "from":  "A partir de",
+      "sale":  "Promoção"
+    }
+  },
+
+  "collections": {
+    "sorting": {
+      "label":     "Ordenar por",
+      "featured":  "Destaque",
+      "price_asc": "Menor preço",
+      "price_desc":"Maior preço",
+      "newest":    "Mais recentes",
+      "best_selling": "Mais vendidos"
+    },
+    "filters": {
+      "label":       "Filtrar",
+      "clear":       "Limpar filtros",
+      "close":       "Fechar filtros",
+      "apply":       "Aplicar"
+    }
+  },
+
+  "cart": {
+    "title":             "Carrinho",
+    "empty":             "Seu carrinho está vazio.",
+    "continue_shopping": "Continuar comprando",
+    "subtotal":          "Subtotal",
+    "shipping_info":     "Frete calculado no checkout",
+    "checkout":          "Finalizar encomenda",
+    "note_label":        "Observações do pedido",
+    "note_placeholder":  "Instruções especiais para sua encomenda...",
+    "remove":            "Remover",
+    "quantity":          "Quantidade",
+    "production_notice": "Cada peça é produzida sob demanda em ~15 dias úteis."
+  },
+
+  "search": {
+    "placeholder": "Buscar luminárias...",
+    "submit":      "Buscar",
+    "no_results":  "Nenhum resultado encontrado para \"{{ terms }}\".",
+    "results_with_count": {
+      "one":   "{{ count }} resultado para \"{{ terms }}\"",
+      "other": "{{ count }} resultados para \"{{ terms }}\""
+    }
+  },
+
+  "customer": {
+    "login": {
+      "title":            "Entrar",
+      "email":            "E-mail",
+      "password":         "Senha",
+      "submit":           "Entrar",
+      "forgot_password":  "Esqueceu a senha?",
+      "no_account":       "Não tem conta?",
+      "register":         "Criar conta"
+    },
+    "register": {
+      "title":            "Criar conta",
+      "first_name":       "Nome",
+      "last_name":        "Sobrenome",
+      "email":            "E-mail",
+      "password":         "Senha",
+      "submit":           "Criar conta",
+      "have_account":     "Já tem conta?",
+      "login":            "Entrar"
+    },
+    "account": {
+      "title":        "Minha conta",
+      "orders":       "Meus pedidos",
+      "details":      "Meus dados",
+      "logout":       "Sair",
+      "order_number": "Pedido #{{ number }}",
+      "order_date":   "Data: {{ date }}",
+      "order_payment_status": "Pagamento: {{ status }}",
+      "order_fulfillment_status": "Produção: {{ status }}"
+    }
+  },
+
+  "newsletter": {
+    "button": "Inscrever-se"
+  },
+
+  "404": {
+    "title":    "Página não encontrada",
+    "subtext":  "A página que você buscou não existe.",
+    "cta":      "Ver luminárias"
+  },
+
+  "blogs": {
+    "article": {
+      "by_author": "Por {{ author }}",
+      "posted_on": "{{ date }}"
+    },
+    "back":    "Ver todos os artigos"
+  }
+}

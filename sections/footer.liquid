@@ -1,0 +1,191 @@
+<footer class="footer" role="contentinfo">
+  <div class="container">
+
+    <!-- ── Grid 4 colunas ──────────────────────────────────── -->
+    <div class="footer__grid">
+
+      <!-- Col 1: Marca, tagline, social -->
+      <div class="footer__col footer__col--brand">
+        <a
+          href="{{ routes.root_url }}"
+          class="footer__logo"
+          aria-label="{{ shop.name }}"
+        >
+          {%- if settings.logo != blank -%}
+            <img
+              src="{{ settings.logo | image_url: width: 160 }}"
+              alt="{{ shop.name }}"
+              width="{{ settings.logo_width | default: 80 }}"
+              height="auto"
+              loading="lazy"
+            >
+          {%- else -%}
+            <span class="footer__logo-text">{{ shop.name }}</span>
+          {%- endif -%}
+        </a>
+
+        {%- if section.settings.tagline != blank -%}
+          <p class="footer__tagline">{{ section.settings.tagline }}</p>
+        {%- endif -%}
+
+        <!-- Redes sociais -->
+        <div class="footer__social">
+          {%- if settings.social_instagram != blank -%}
+            <a
+              href="{{ settings.social_instagram }}"
+              class="footer__social-link"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram"
+            >
+              {%- render 'icon', icon: 'instagram' -%}
+            </a>
+          {%- endif -%}
+          {%- if settings.social_pinterest != blank -%}
+            <a
+              href="{{ settings.social_pinterest }}"
+              class="footer__social-link"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Pinterest"
+            >
+              {%- render 'icon', icon: 'pinterest' -%}
+            </a>
+          {%- endif -%}
+          {%- if settings.social_tiktok != blank -%}
+            <a
+              href="{{ settings.social_tiktok }}"
+              class="footer__social-link"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="TikTok"
+            >
+              {%- render 'icon', icon: 'tiktok' -%}
+            </a>
+          {%- endif -%}
+        </div>
+      </div>
+
+      <!-- Col 2: Navegação principal -->
+      <div class="footer__col">
+        <h2 class="footer__col-title">{{ 'sections.footer.nav_title' | t }}</h2>
+        {%- if section.settings.menu_primary != blank -%}
+          <ul class="footer__nav-list" role="list">
+            {%- for link in section.settings.menu_primary.links -%}
+              <li role="listitem">
+                <a href="{{ link.url }}" class="footer__nav-link">{{ link.title }}</a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </div>
+
+      <!-- Col 3: Suporte -->
+      <div class="footer__col">
+        <h2 class="footer__col-title">{{ 'sections.footer.support_title' | t }}</h2>
+        {%- if section.settings.menu_support != blank -%}
+          <ul class="footer__nav-list" role="list">
+            {%- for link in section.settings.menu_support.links -%}
+              <li role="listitem">
+                <a href="{{ link.url }}" class="footer__nav-link">{{ link.title }}</a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </div>
+
+      <!-- Col 4: Newsletter -->
+      <div class="footer__col footer__col--newsletter">
+        <h2 class="footer__col-title">{{ 'sections.footer.newsletter_title' | t }}</h2>
+
+        <p class="footer__newsletter-text">
+          {%- if section.settings.newsletter_text != blank -%}
+            {{ section.settings.newsletter_text }}
+          {%- else -%}
+            {{ 'sections.footer.newsletter_text' | t }}
+          {%- endif -%}
+        </p>
+
+        {%- form 'customer', id: 'footer-newsletter-form' -%}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+
+          <div class="footer__newsletter-form">
+            <label for="footer-newsletter-email" class="visually-hidden">
+              {{ 'sections.footer.newsletter_label' | t }}
+            </label>
+            <input
+              id="footer-newsletter-email"
+              type="email"
+              name="contact[email]"
+              class="form-input footer__newsletter-input"
+              placeholder="{{ 'sections.footer.newsletter_placeholder' | t }}"
+              required
+              autocomplete="email"
+            >
+            <button
+              type="submit"
+              class="btn btn--ghost footer__newsletter-btn"
+              aria-label="{{ 'sections.footer.newsletter_submit' | t }}"
+            >
+              {%- render 'icon', icon: 'arrow-right' -%}
+            </button>
+          </div>
+
+          {%- if form.posted_successfully? -%}
+            <p class="footer__newsletter-success text-gold">
+              {{ 'sections.footer.newsletter_success' | t }}
+            </p>
+          {%- endif -%}
+        {%- endform -%}
+      </div>
+
+    </div>
+
+    <!-- ── Rodapé inferior ────────────────────────────────── -->
+    <div class="footer__bottom">
+      <p class="footer__copyright text-muted">
+        {{ settings.footer_copyright }}
+      </p>
+      <nav class="footer__legal" aria-label="Links legais">
+        {%- for policy in shop.enabled_policies -%}
+          <a href="{{ policy.url }}" class="footer__legal-link text-muted">
+            {{ policy.title }}
+          </a>
+        {%- endfor -%}
+      </nav>
+    </div>
+
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "class": "section-footer",
+  "settings": [
+    {
+      "type": "text",
+      "id": "tagline",
+      "label": "Tagline da marca",
+      "default": "Luminárias de designer produzidas com impressão 3D."
+    },
+    {
+      "type": "link_list",
+      "id": "menu_primary",
+      "label": "Menu principal",
+      "default": "main-menu"
+    },
+    {
+      "type": "link_list",
+      "id": "menu_support",
+      "label": "Menu de suporte",
+      "default": "footer"
+    },
+    {
+      "type": "richtext",
+      "id": "newsletter_text",
+      "label": "Texto da newsletter"
+    }
+  ]
+}
+{% endschema %}

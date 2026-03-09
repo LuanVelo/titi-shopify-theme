@@ -1,0 +1,62 @@
+<section class="section featured-statement{% if section.settings.surface %} section--surface{% endif %}">
+  <div class="container">
+    <div class="featured-statement__inner" data-animate>
+      {%- if section.settings.label != blank -%}
+        <span class="section__label">{{ section.settings.label }}</span>
+      {%- endif -%}
+      {%- if section.settings.statement != blank -%}
+        <p class="featured-statement__text text-display">
+          {{ section.settings.statement }}
+        </p>
+      {%- endif -%}
+      {%- if section.settings.cta_label != blank and section.settings.cta_url != blank -%}
+        <a href="{{ section.settings.cta_url }}" class="btn btn--ghost featured-statement__cta">
+          {{ section.settings.cta_label }}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Frase de Manifesto",
+  "tag": "section",
+  "class": "section-featured-statement",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "surface",
+      "label": "Fundo alternativo",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Rótulo",
+      "default": "Nossa filosofia"
+    },
+    {
+      "type": "textarea",
+      "id": "statement",
+      "label": "Frase de manifesto",
+      "default": "Cada luminária nasce de um arquivo digital e ganha vida camada por camada — um processo tão único quanto a peça que ele cria."
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "Texto do link"
+    },
+    {
+      "type": "url",
+      "id": "cta_url",
+      "label": "URL do link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Frase de Manifesto"
+    }
+  ]
+}
+{% endschema %}

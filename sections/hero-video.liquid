@@ -1,0 +1,152 @@
+<section
+  class="hero-video section--hero"
+  style="
+    --hero-min-height: {{ section.settings.min_height }}vh;
+    --hero-overlay-opacity: {{ section.settings.overlay_opacity | divided_by: 100.0 }};
+  "
+>
+  <!-- Mídia de fundo (vídeo ou imagem) -->
+  <div class="hero-video__media">
+    {%- if section.settings.video_url != blank -%}
+      <video
+        class="hero-video__video object-cover"
+        src="{{ section.settings.video_url }}"
+        autoplay muted loop playsinline
+        aria-hidden="true"
+      ></video>
+    {%- elsif section.settings.image != blank -%}
+      <img
+        src="{{ section.settings.image | image_url: width: 1920 }}"
+        alt="{{ section.settings.image.alt | escape | default: shop.name }}"
+        class="hero-video__image object-cover"
+        loading="eager"
+        fetchpriority="high"
+        width="1920"
+        height="1080"
+      >
+    {%- endif -%}
+    <div class="hero-video__overlay"></div>
+  </div>
+
+  <!-- Conteúdo -->
+  <div class="container hero-video__content">
+    <div class="hero-video__inner">
+      {%- if section.settings.label != blank -%}
+        <span class="section__label" data-animate>{{ section.settings.label }}</span>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <h1 class="hero-video__heading text-display" data-animate data-animate-delay="1">
+          {{ section.settings.heading }}
+        </h1>
+      {%- endif -%}
+
+      {%- if section.settings.subheading != blank -%}
+        <p class="hero-video__subheading" data-animate data-animate-delay="2">
+          {{ section.settings.subheading }}
+        </p>
+      {%- endif -%}
+
+      {%- if section.settings.cta_label != blank and section.settings.cta_url != blank -%}
+        <a
+          href="{{ section.settings.cta_url }}"
+          class="btn btn--primary hero-video__cta"
+          data-animate
+          data-animate-delay="3"
+        >
+          {{ section.settings.cta_label }}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Hero — Vídeo / Imagem",
+  "tag": "section",
+  "class": "section-hero-video",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Mídia"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Imagem de fundo"
+    },
+    {
+      "type": "text",
+      "id": "video_url",
+      "label": "URL do vídeo (MP4)",
+      "info": "Hospede o vídeo no servidor e cole a URL direta do arquivo .mp4"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Opacidade do overlay",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "min_height",
+      "label": "Altura mínima",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "vh",
+      "default": 100
+    },
+    {
+      "type": "header",
+      "content": "Conteúdo"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Rótulo superior",
+      "default": "Design & Tecnologia"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Título principal",
+      "default": "Luz que é obra de arte"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subtítulo",
+      "default": "Luminárias exclusivas produzidas com impressão 3D"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "Texto do botão",
+      "default": "Ver coleção"
+    },
+    {
+      "type": "url",
+      "id": "cta_url",
+      "label": "Link do botão"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero — Vídeo / Imagem",
+      "settings": {
+        "heading": "Luz que é obra de arte",
+        "subheading": "Luminárias exclusivas produzidas com impressão 3D",
+        "cta_label": "Ver coleção",
+        "min_height": 100,
+        "overlay_opacity": 50
+      }
+    }
+  ]
+}
+{% endschema %}

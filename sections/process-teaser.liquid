@@ -1,0 +1,140 @@
+<section class="section process-teaser section--surface">
+  <div class="container">
+
+    <div class="section__header text-center">
+      {%- if section.settings.label != blank -%}
+        <span class="section__label">{{ section.settings.label }}</span>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="section__title" data-animate>{{ section.settings.heading }}</h2>
+      {%- endif -%}
+      {%- if section.settings.subheading != blank -%}
+        <p class="section__subtitle" style="margin-inline: auto;" data-animate data-animate-delay="1">
+          {{ section.settings.subheading }}
+        </p>
+      {%- endif -%}
+    </div>
+
+    <!-- Blocos do processo -->
+    <div class="process-teaser__grid">
+      {%- for i in (1..3) -%}
+        {%- liquid
+          assign title_key = 'step_' | append: i | append: '_title'
+          assign text_key  = 'step_' | append: i | append: '_text'
+          assign step_num  = '0' | append: i
+        -%}
+        {%- render 'process-block',
+          step_number: step_num,
+          step_title:  section.settings[title_key],
+          step_text:   section.settings[text_key]
+        -%}
+      {%- endfor -%}
+    </div>
+
+    {%- if section.settings.cta_url != blank -%}
+      <div class="process-teaser__cta" style="text-align: center; margin-top: var(--space-16);">
+        <a href="{{ section.settings.cta_url }}" class="btn btn--ghost">
+          {{ section.settings.cta_label | default: 'Conheça o processo' }}
+          {%- render 'icon', icon: 'arrow-right' -%}
+        </a>
+      </div>
+    {%- endif -%}
+
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Processo 3D",
+  "tag": "section",
+  "class": "section-process-teaser",
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Rótulo",
+      "default": "Como fazemos"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Título",
+      "default": "Do arquivo à luminária"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subtítulo",
+      "default": "Cada peça passa por um processo preciso de design e impressão 3D."
+    },
+    {
+      "type": "header",
+      "content": "Passo 01"
+    },
+    {
+      "type": "text",
+      "id": "step_1_title",
+      "label": "Título",
+      "default": "Design"
+    },
+    {
+      "type": "textarea",
+      "id": "step_1_text",
+      "label": "Descrição",
+      "default": "Cada luminária começa como um modelo 3D, desenhado à mão digital com foco em forma e funcionalidade."
+    },
+    {
+      "type": "header",
+      "content": "Passo 02"
+    },
+    {
+      "type": "text",
+      "id": "step_2_title",
+      "label": "Título",
+      "default": "Impressão"
+    },
+    {
+      "type": "textarea",
+      "id": "step_2_text",
+      "label": "Descrição",
+      "default": "Impressão camada por camada em filamento de alta qualidade. Cada peça leva horas para ser concluída."
+    },
+    {
+      "type": "header",
+      "content": "Passo 03"
+    },
+    {
+      "type": "text",
+      "id": "step_3_title",
+      "label": "Título",
+      "default": "Acabamento"
+    },
+    {
+      "type": "textarea",
+      "id": "step_3_text",
+      "label": "Descrição",
+      "default": "Lixamento, limpeza e instalação da parte elétrica. Pronta para iluminar o seu espaço."
+    },
+    {
+      "type": "header",
+      "content": "Link"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "Texto do link",
+      "default": "Conheça o processo completo"
+    },
+    {
+      "type": "url",
+      "id": "cta_url",
+      "label": "URL"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Processo 3D"
+    }
+  ]
+}
+{% endschema %}
