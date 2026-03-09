@@ -1,0 +1,272 @@
+{%- liquid
+  assign has_items = cart.item_count | is_blank | default: false
+-%}
+
+<div class="cart-page">
+  <div class="container">
+
+    <header class="cart-header">
+      <h1 class="cart-header__title text-display">
+        {{ 'cart.title' | t }}
+      </h1>
+      {%- if cart.item_count > 0 -%}
+        <p class="cart-header__count text-muted">
+          {{ cart.item_count }}
+          {%- if cart.item_count == 1 -%} {{ 'cart.item_count.one' | t }}
+          {%- else -%} {{ 'cart.item_count.other' | t }}
+          {%- endif -%}
+        </p>
+      {%- endif -%}
+    </header>
+
+    {%- if cart.item_count > 0 -%}
+
+      <div class="cart-layout">
+
+        <!-- ── Lista de itens ───────────────────────────────── -->
+        <div class="cart-items">
+
+          {%- form 'cart', cart, id: 'cart-form' -%}
+
+            {%- for item in cart.items -%}
+              <div class="cart-item" id="cart-item-{{ item.index | plus: 1 }}">
+
+                <!-- Imagem -->
+                <a href="{{ item.url }}" class="cart-item__image-wrap" aria-label="{{ item.title | escape }}">
+                  {%- if item.image -%}
+                    <img
+                      src="{{ item.image | image_url: width: 200 }}"
+                      alt="{{ item.image.alt | escape | default: item.title }}"
+                      width="100"
+                      height="125"
+                      loading="lazy"
+                      class="cart-item__image"
+                    >
+                  {%- endif -%}
+                </a>
+
+                <!-- Detalhes -->
+                <div class="cart-item__details">
+
+                  <div class="cart-item__top">
+                    <div>
+                      <p class="cart-item__vendor text-muted">{{ item.vendor }}</p>
+                      <a href="{{ item.url }}" class="cart-item__title">{{ item.product_title }}</a>
+                      {%- unless item.product.has_only_default_variant -%}
+                        <p class="cart-item__variant text-muted">{{ item.variant_title }}</p>
+                      {%- endunless -%}
+                    </div>
+                    <div class="cart-item__price">
+                      {%- if item.original_line_price != item.final_line_price -%}
+                        <s class="cart-item__price-compare text-muted">{{ item.original_line_price | money }}</s>
+                      {%- endif -%}
+                      <span class="cart-item__price-current">{{ item.final_line_price | money }}</span>
+                    </div>
+                  </div>
+
+                  <div class="cart-item__bottom">
+
+                    <!-- Quantidade -->
+                    <div class="cart-item__quantity">
+                      <button
+                        type="button"
+                        class="cart-item__qty-btn"
+                        data-action="decrease"
+                        data-index="{{ item.index | plus: 1 }}"
+                        aria-label="{{ 'cart.quantity.decrease' | t: product: item.product_title }}"
+                      >
+                        {%- render 'icon', icon: 'minus' -%}
+                      </button>
+                      <input
+                        type="number"
+                        name="updates[]"
+                        value="{{ item.quantity }}"
+                        min="0"
+                        aria-label="{{ 'cart.quantity.label' | t }}"
+                        class="cart-item__qty-input"
+                        data-quantity-input
+                      >
+                      <button
+                        type="button"
+                        class="cart-item__qty-btn"
+                        data-action="increase"
+                        data-index="{{ item.index | plus: 1 }}"
+                        aria-label="{{ 'cart.quantity.increase' | t: product: item.product_title }}"
+                      >
+                        {%- render 'icon', icon: 'plus' -%}
+                      </button>
+                    </div>
+
+                    <!-- Remover -->
+                    <button
+                      type="button"
+                      class="cart-item__remove"
+                      data-index="{{ item.index | plus: 1 }}"
+                      aria-label="{{ 'cart.remove' | t: product: item.product_title | escape }}"
+                    >
+                      {%- render 'icon', icon: 'trash' -%}
+                      <span>{{ 'cart.remove' | t }}</span>
+                    </button>
+
+                  </div>
+
+                </div>
+
+              </div>
+            {%- endfor -%}
+
+            <!-- Campo de nota do pedido -->
+            {%- if section.settings.show_order_note -%}
+              <div class="cart-note">
+                <label class="form-label" for="cart-note">
+                  {{ 'cart.note.label' | t }}
+                </label>
+                <textarea
+                  id="cart-note"
+                  name="note"
+                  class="form-input cart-note__input"
+                  rows="3"
+                  placeholder="{{ 'cart.note.placeholder' | t }}"
+                >{{ cart.note }}</textarea>
+              </div>
+            {%- endif -%}
+
+            <!-- Botão de atualizar (escondido; JS submete ao mudar qty) -->
+            <button
+              type="submit"
+              name="update"
+              id="cart-update-btn"
+              class="btn btn--secondary btn--sm"
+              style="display: none;"
+            >
+              {{ 'cart.update' | t }}
+            </button>
+
+          {%- endform -%}
+
+        </div>
+
+        <!-- ── Resumo do pedido ─────────────────────────────── -->
+        <aside class="cart-summary">
+
+          <div class="cart-summary__inner">
+
+            <h2 class="cart-summary__title">{{ 'cart.summary.title' | t }}</h2>
+
+            <!-- Subtotal -->
+            <div class="cart-summary__line">
+              <span>{{ 'cart.summary.subtotal' | t }}</span>
+              <span id="cart-subtotal">{{ cart.total_price | money }}</span>
+            </div>
+
+            <!-- Desconto (se houver) -->
+            {%- if cart.total_discount > 0 -%}
+              <div class="cart-summary__line cart-summary__line--discount">
+                <span>{{ 'cart.summary.discount' | t }}</span>
+                <span>-{{ cart.total_discount | money }}</span>
+              </div>
+            {%- endif -%}
+
+            <!-- Frete -->
+            <div class="cart-summary__line cart-summary__line--muted">
+              <span>{{ 'cart.summary.shipping' | t }}</span>
+              <span>{{ 'cart.summary.shipping_calculated' | t }}</span>
+            </div>
+
+            <hr class="cart-summary__divider">
+
+            <!-- Total -->
+            <div class="cart-summary__line cart-summary__line--total">
+              <span>{{ 'cart.summary.total' | t }}</span>
+              <span id="cart-total">{{ cart.total_price | money }}</span>
+            </div>
+
+            <!-- Aviso de produção -->
+            <p class="cart-summary__notice text-muted">
+              {{ 'cart.production_notice' | t }}
+            </p>
+
+            <!-- Checkout -->
+            <a
+              href="{{ routes.checkout }}"
+              class="btn btn--primary btn--full btn--lg cart-summary__checkout"
+              role="button"
+            >
+              {{ 'cart.checkout' | t }}
+              {%- render 'icon', icon: 'arrow-right' -%}
+            </a>
+
+            <!-- Continuar comprando -->
+            <a
+              href="{{ routes.all_products_collection_url }}"
+              class="cart-summary__continue text-muted"
+            >
+              ← {{ 'cart.continue_shopping' | t }}
+            </a>
+
+            <!-- Selos de confiança -->
+            {%- if section.settings.show_trust_badges -%}
+              <div class="cart-summary__trust">
+                <div class="trust-badge">
+                  {%- render 'icon', icon: 'check' -%}
+                  <span>{{ 'cart.trust.secure' | t }}</span>
+                </div>
+                <div class="trust-badge">
+                  {%- render 'icon', icon: 'check' -%}
+                  <span>{{ 'cart.trust.tracking' | t }}</span>
+                </div>
+                <div class="trust-badge">
+                  {%- render 'icon', icon: 'check' -%}
+                  <span>{{ 'cart.trust.quality' | t }}</span>
+                </div>
+              </div>
+            {%- endif -%}
+
+          </div>
+
+        </aside>
+
+      </div>
+
+    {%- else -%}
+
+      <!-- Carrinho vazio -->
+      <div class="cart-empty">
+        <div class="cart-empty__icon">
+          {%- render 'icon', icon: 'cart' -%}
+        </div>
+        <h2 class="cart-empty__title">{{ 'cart.empty.title' | t }}</h2>
+        <p class="cart-empty__text text-muted">{{ 'cart.empty.text' | t }}</p>
+        <a href="{{ routes.all_products_collection_url }}" class="btn btn--primary btn--lg" style="margin-top: var(--space-8);">
+          {{ 'cart.empty.cta' | t }}
+        </a>
+      </div>
+
+    {%- endif -%}
+
+  </div>
+</div>
+
+<script src="{{ 'cart.js' | asset_url }}" defer="defer"></script>
+
+{% schema %}
+{
+  "name": "Carrinho",
+  "tag": "section",
+  "class": "section-main-cart",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_order_note",
+      "label": "Mostrar campo de nota do pedido",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_trust_badges",
+      "label": "Mostrar selos de confiança",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

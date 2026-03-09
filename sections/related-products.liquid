@@ -1,0 +1,76 @@
+{%- liquid
+  assign related_limit = section.settings.products_limit | default: 4
+-%}
+
+{%- if recommendations.performed? and recommendations.products_count > 0 -%}
+
+  <section class="related-products" aria-label="{{ 'products.related.title' | t }}">
+    <div class="container">
+
+      <h2 class="related-products__title text-display" data-animate>
+        {{ section.settings.title | default: 'products.related.title' | t }}
+      </h2>
+
+      <div class="related-products__grid">
+        {%- for product in recommendations.products limit: related_limit -%}
+          {%- render 'product-card',
+            product: product,
+            show_quick_add: section.settings.show_quick_add
+          -%}
+        {%- endfor -%}
+      </div>
+
+    </div>
+  </section>
+
+{%- elsif request.design_mode -%}
+
+  <!-- Placeholder no Theme Editor -->
+  <section class="related-products" aria-label="{{ 'products.related.title' | t }}">
+    <div class="container">
+      <h2 class="related-products__title text-display">
+        {{ section.settings.title | default: 'products.related.title' | t }}
+      </h2>
+      <p class="text-muted" style="text-align: center; padding: var(--space-16) 0;">
+        Os produtos relacionados aparecerão aqui na loja publicada.
+      </p>
+    </div>
+  </section>
+
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Produtos Relacionados",
+  "tag": "section",
+  "class": "section-related-products",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Título da seção",
+      "default": "Você também pode gostar"
+    },
+    {
+      "type": "range",
+      "id": "products_limit",
+      "label": "Número de produtos",
+      "min": 2,
+      "max": 8,
+      "step": 2,
+      "default": 4
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quick_add",
+      "label": "Mostrar botão Quick Add",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Produtos Relacionados"
+    }
+  ]
+}
+{% endschema %}

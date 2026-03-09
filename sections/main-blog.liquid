@@ -1,0 +1,126 @@
+<div class="blog-page">
+  <div class="container">
+
+    <!-- Cabeçalho do blog -->
+    <header class="blog-header">
+      <h1 class="blog-header__title text-display" data-animate>
+        {{ blog.title }}
+      </h1>
+      {%- if blog.articles_count > 0 -%}
+        <p class="blog-header__count text-muted">
+          {{ blog.articles_count }}
+          {%- if blog.articles_count == 1 -%} artigo
+          {%- else -%} artigos
+          {%- endif -%}
+        </p>
+      {%- endif -%}
+    </header>
+
+    <!-- Grid de artigos -->
+    {%- paginate blog.articles by section.settings.articles_per_page -%}
+
+      {%- if blog.articles.size > 0 -%}
+
+        <div class="blog-grid">
+          {%- for article in blog.articles -%}
+            <article class="article-card" aria-label="{{ article.title | escape }}">
+
+              {%- if article.image -%}
+                <a href="{{ article.url }}" class="article-card__image-wrap" tabindex="-1" aria-hidden="true">
+                  <img
+                    src="{{ article.image | image_url: width: 800 }}"
+                    alt="{{ article.image.alt | escape | default: article.title }}"
+                    width="800"
+                    height="500"
+                    loading="lazy"
+                    class="article-card__image"
+                  >
+                </a>
+              {%- endif -%}
+
+              <div class="article-card__content">
+
+                <div class="article-card__meta">
+                  <time class="article-card__date text-muted" datetime="{{ article.published_at | date: '%Y-%m-%d' }}">
+                    {{ article.published_at | date: '%d de %B de %Y' }}
+                  </time>
+                  {%- if article.tags.size > 0 -%}
+                    <span class="article-card__tag text-muted">
+                      · {{ article.tags | first }}
+                    </span>
+                  {%- endif -%}
+                </div>
+
+                <h2 class="article-card__title">
+                  <a href="{{ article.url }}" class="article-card__title-link">
+                    {{ article.title }}
+                  </a>
+                </h2>
+
+                {%- if article.excerpt != blank -%}
+                  <p class="article-card__excerpt text-muted">
+                    {{ article.excerpt | strip_html | truncate: 130 }}
+                  </p>
+                {%- endif -%}
+
+                <a href="{{ article.url }}" class="article-card__cta">
+                  {{ 'blogs.article.read_more' | t }}
+                  {%- render 'icon', icon: 'arrow-right' -%}
+                </a>
+
+              </div>
+
+            </article>
+          {%- endfor -%}
+        </div>
+
+        <!-- Paginação -->
+        {%- if paginate.pages > 1 -%}
+          <nav class="pagination" aria-label="Paginação do blog" style="margin-top: var(--space-16); display: flex; justify-content: center; gap: var(--space-2);">
+            {%- if paginate.previous -%}
+              <a href="{{ paginate.previous.url }}" class="btn btn--secondary btn--sm">← Anterior</a>
+            {%- endif -%}
+            {%- for part in paginate.parts -%}
+              {%- if part.is_link -%}
+                <a href="{{ part.url }}" class="btn btn--secondary btn--sm">{{ part.title }}</a>
+              {%- else -%}
+                <span class="btn btn--secondary btn--sm" aria-current="page" style="border-color: var(--color-gold); color: var(--color-gold);">{{ part.title }}</span>
+              {%- endif -%}
+            {%- endfor -%}
+            {%- if paginate.next -%}
+              <a href="{{ paginate.next.url }}" class="btn btn--secondary btn--sm">Próxima →</a>
+            {%- endif -%}
+          </nav>
+        {%- endif -%}
+
+      {%- else -%}
+
+        <div class="blog-empty">
+          <p class="text-muted">Nenhum artigo publicado ainda.</p>
+        </div>
+
+      {%- endif -%}
+
+    {%- endpaginate -%}
+
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Blog",
+  "tag": "section",
+  "class": "section-main-blog",
+  "settings": [
+    {
+      "type": "range",
+      "id": "articles_per_page",
+      "label": "Artigos por página",
+      "min": 3,
+      "max": 12,
+      "step": 3,
+      "default": 6
+    }
+  ]
+}
+{% endschema %}

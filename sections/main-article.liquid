@@ -1,0 +1,121 @@
+<article class="article-page" itemscope itemtype="https://schema.org/Article">
+
+  <div class="container container--narrow">
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <ol class="breadcrumb__list">
+        <li><a href="{{ routes.root_url }}" class="breadcrumb__link">Início</a></li>
+        <li><a href="{{ blog.url }}" class="breadcrumb__link">{{ blog.title }}</a></li>
+        <li aria-current="page">{{ article.title }}</li>
+      </ol>
+    </nav>
+
+    <!-- Cabeçalho do artigo -->
+    <header class="article-header">
+
+      <!-- Tags -->
+      {%- if article.tags.size > 0 -%}
+        <div class="article-header__tags">
+          {%- for tag in article.tags -%}
+            <a href="{{ blog.url }}/tagged/{{ tag | handle }}" class="badge badge--muted">{{ tag }}</a>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      <h1 class="article-header__title text-display" data-animate itemprop="headline">
+        {{ article.title }}
+      </h1>
+
+      <div class="article-header__meta">
+        <time
+          class="article-header__date text-muted"
+          datetime="{{ article.published_at | date: '%Y-%m-%d' }}"
+          itemprop="datePublished"
+        >
+          {{ article.published_at | date: '%d de %B de %Y' }}
+        </time>
+        {%- if article.author != blank -%}
+          <span class="article-header__author text-muted">
+            · por <span itemprop="author">{{ article.author }}</span>
+          </span>
+        {%- endif -%}
+      </div>
+
+    </header>
+
+  </div>
+
+  <!-- Imagem destacada (full-bleed) -->
+  {%- if article.image != blank -%}
+    <div class="article-featured-image">
+      <img
+        src="{{ article.image | image_url: width: 1600 }}"
+        alt="{{ article.image.alt | escape | default: article.title }}"
+        width="1600"
+        height="700"
+        loading="eager"
+        fetchpriority="high"
+        itemprop="image"
+      >
+    </div>
+  {%- endif -%}
+
+  <!-- Corpo do artigo -->
+  <div class="container container--narrow">
+    <div class="article-body rte" itemprop="articleBody">
+      {{ article.content }}
+    </div>
+  </div>
+
+  <!-- Footer do artigo -->
+  <div class="container container--narrow">
+    <footer class="article-footer">
+
+      <!-- Tags no rodapé -->
+      {%- if article.tags.size > 0 -%}
+        <div class="article-footer__tags">
+          <span class="text-muted">Tópicos:</span>
+          {%- for tag in article.tags -%}
+            <a href="{{ blog.url }}/tagged/{{ tag | handle }}" class="badge badge--muted">{{ tag }}</a>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      <!-- Navegação entre artigos -->
+      <nav class="article-nav" aria-label="Navegação entre artigos">
+        {%- if blog.previous_article -%}
+          <a href="{{ blog.previous_article }}" class="article-nav__link article-nav__link--prev">
+            {%- render 'icon', icon: 'arrow-left' -%}
+            <span>Artigo anterior</span>
+          </a>
+        {%- else -%}
+          <span></span>
+        {%- endif -%}
+        {%- if blog.next_article -%}
+          <a href="{{ blog.next_article }}" class="article-nav__link article-nav__link--next">
+            <span>Próximo artigo</span>
+            {%- render 'icon', icon: 'arrow-right' -%}
+          </a>
+        {%- endif -%}
+      </nav>
+
+      <!-- Volta ao blog -->
+      <div class="article-footer__back">
+        <a href="{{ blog.url }}" class="text-muted">
+          ← Voltar para {{ blog.title }}
+        </a>
+      </div>
+
+    </footer>
+  </div>
+
+</article>
+
+{% schema %}
+{
+  "name": "Artigo",
+  "tag": "section",
+  "class": "section-main-article"
+}
+{% endschema %}

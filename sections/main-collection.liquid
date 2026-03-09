@@ -1,0 +1,250 @@
+{%- liquid
+  assign sort_by        = collection.sort_by | default: collection.default_sort_by
+  assign active_filters = collection.filters | where: "active_values.size", 0 | size
+-%}
+
+<!-- Header da coleção -->
+<header class="collection-header">
+  <div class="container">
+    <div class="collection-header__content">
+      {%- if collection.image -%}
+        <img
+          src="{{ collection.image | image_url: width: 1600 }}"
+          alt="{{ collection.image.alt | escape | default: collection.title }}"
+          class="collection-header__image"
+          loading="eager"
+          width="1600"
+          height="600"
+        >
+      {%- endif -%}
+      <h1 class="collection-header__title text-display" data-animate>
+        {{ collection.title }}
+      </h1>
+      {%- if collection.description != blank -%}
+        <div class="collection-header__description" data-animate data-animate-delay="1">
+          {{ collection.description }}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</header>
+
+<!-- Layout: filtros + grid -->
+<div class="container">
+  <div class="collection-layout">
+
+    <!-- ── Sidebar de filtros ─────────────────────────── -->
+    <aside class="collection-filters" aria-label="{{ 'collections.filters.label' | t }}">
+
+      <div class="collection-filters__header">
+        <span class="collection-filters__title">
+          {{ 'collections.filters.label' | t }}
+        </span>
+        {%- if collection.filters.size > 0 -%}
+          <a
+            href="{{ collection.url }}"
+            class="collection-filters__clear"
+            aria-label="{{ 'collections.filters.clear' | t }}"
+          >
+            {{ 'collections.filters.clear' | t }}
+          </a>
+        {%- endif -%}
+      </div>
+
+      {%- for filter in collection.filters -%}
+        <div class="filter-group">
+          <button
+            class="filter-group__title"
+            aria-expanded="true"
+            aria-controls="filter-{{ filter.param_name }}"
+            type="button"
+          >
+            {{ filter.label }}
+            {%- render 'icon', icon: 'chevron-down' -%}
+          </button>
+
+          <div class="filter-group__list" id="filter-{{ filter.param_name }}">
+            {%- case filter.type -%}
+
+              {%- when 'boolean' or 'list' -%}
+                {%- for value in filter.values -%}
+                  <label class="filter-option">
+                    <input
+                      type="checkbox"
+                      name="{{ value.param_name }}"
+                      value="{{ value.value }}"
+                      {% if value.active %}checked{% endif %}
+                      form="filter-form"
+                    >
+                    <span class="filter-checkbox">
+                      {%- if value.active -%}
+                        {%- render 'icon', icon: 'check' -%}
+                      {%- endif -%}
+                    </span>
+                    <span class="filter-option__label">
+                      {{ value.label }}
+                      <span class="text-muted">({{ value.count }})</span>
+                    </span>
+                  </label>
+                {%- endfor -%}
+
+              {%- when 'price_range' -%}
+                {%- liquid
+                  assign min_price = filter.min_value.value | default: 0 | money_without_currency | remove: '.'
+                  assign max_price = filter.max_value.value | default: filter.range_max | money_without_currency | remove: '.'
+                -%}
+                <div class="filter-price">
+                  <div class="filter-price__inputs">
+                    <div class="form-field">
+                      <label class="form-label" for="filter-min-price">Mín (R$)</label>
+                      <input
+                        type="number"
+                        id="filter-min-price"
+                        name="{{ filter.min_value.param_name }}"
+                        value="{{ filter.min_value.value | divided_by: 100 }}"
+                        min="0"
+                        max="{{ filter.range_max | divided_by: 100 }}"
+                        class="form-input"
+                        form="filter-form"
+                      >
+                    </div>
+                    <div class="form-field">
+                      <label class="form-label" for="filter-max-price">Máx (R$)</label>
+                      <input
+                        type="number"
+                        id="filter-max-price"
+                        name="{{ filter.max_value.param_name }}"
+                        value="{{ filter.max_value.value | divided_by: 100 }}"
+                        min="0"
+                        max="{{ filter.range_max | divided_by: 100 }}"
+                        class="form-input"
+                        form="filter-form"
+                      >
+                    </div>
+                  </div>
+                </div>
+
+            {%- endcase -%}
+          </div>
+        </div>
+      {%- endfor -%}
+
+      <!-- Botão aplicar filtros (submete o form) -->
+      <button type="submit" form="filter-form" class="btn btn--primary btn--full" style="margin-top: var(--space-6);">
+        {{ 'collections.filters.apply' | t }}
+      </button>
+
+    </aside>
+
+    <!-- ── Área principal: toolbar + grid ────────────────── -->
+    <div class="collection-main">
+
+      <!-- Form de filtros (oculto, para submit com checkboxes) -->
+      {%- form 'GET', collection.url, id: 'filter-form', method: 'get' -%}
+        <input type="hidden" name="sort_by" value="{{ sort_by }}">
+      {%- endform -%}
+
+      <!-- Toolbar: contagem + ordenação -->
+      <div class="collection-toolbar">
+        <p class="collection-toolbar__count text-muted">
+          {{ collection.products_count }}
+          {%- if collection.products_count == 1 -%} produto {%- else -%} produtos {%- endif -%}
+        </p>
+
+        <div class="collection-toolbar__sort">
+          <label class="collection-sort-label" for="sort-by">
+            {{ 'collections.sorting.label' | t }}
+          </label>
+          <select
+            id="sort-by"
+            name="sort_by"
+            class="collection-sort-select"
+            onchange="this.closest('form').submit()"
+            form="filter-form"
+          >
+            {%- for option in collection.sort_options -%}
+              <option
+                value="{{ option.value }}"
+                {% if option.value == sort_by %}selected{% endif %}
+              >
+                {{ option.name }}
+              </option>
+            {%- endfor -%}
+          </select>
+        </div>
+      </div>
+
+      <!-- Grid de produtos -->
+      {%- paginate collection.products by section.settings.products_per_page -%}
+
+        {%- if collection.products.size > 0 -%}
+          <div class="collection-grid" id="product-grid">
+            {%- for product in collection.products -%}
+              {%- render 'product-card',
+                product: product,
+                show_quick_add: section.settings.show_quick_add
+              -%}
+            {%- endfor -%}
+          </div>
+
+          <!-- Paginação -->
+          {%- if paginate.pages > 1 -%}
+            <nav class="pagination" aria-label="Paginação" style="margin-top: var(--space-16); display: flex; justify-content: center; gap: var(--space-2);">
+              {%- if paginate.previous -%}
+                <a href="{{ paginate.previous.url }}" class="btn btn--secondary btn--sm">← Anterior</a>
+              {%- endif -%}
+
+              {%- for part in paginate.parts -%}
+                {%- if part.is_link -%}
+                  <a href="{{ part.url }}" class="btn btn--secondary btn--sm">{{ part.title }}</a>
+                {%- else -%}
+                  <span class="btn btn--secondary btn--sm" aria-current="page" style="border-color: var(--color-gold); color: var(--color-gold);">{{ part.title }}</span>
+                {%- endif -%}
+              {%- endfor -%}
+
+              {%- if paginate.next -%}
+                <a href="{{ paginate.next.url }}" class="btn btn--secondary btn--sm">Próxima →</a>
+              {%- endif -%}
+            </nav>
+          {%- endif -%}
+
+        {%- else -%}
+          <div class="collection-empty">
+            <p>Nenhum produto encontrado com os filtros aplicados.</p>
+            <a href="{{ collection.url }}" class="btn btn--secondary" style="margin-top: var(--space-6);">
+              Limpar filtros
+            </a>
+          </div>
+        {%- endif -%}
+
+      {%- endpaginate -%}
+
+    </div>
+
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Coleção",
+  "tag": "section",
+  "class": "section-main-collection",
+  "settings": [
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "label": "Produtos por página",
+      "min": 6,
+      "max": 48,
+      "step": 6,
+      "default": 12
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quick_add",
+      "label": "Mostrar \"Quick Add\" no hover do card",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

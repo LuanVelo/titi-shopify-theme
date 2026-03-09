@@ -1,0 +1,56 @@
+<div class="not-found-page">
+  <div class="container">
+
+    <div class="not-found-page__inner">
+
+      <p class="not-found-page__code text-muted" aria-hidden="true">404</p>
+
+      <h1 class="not-found-page__title text-display" data-animate>
+        {{ '404.title' | t }}
+      </h1>
+
+      <p class="not-found-page__text text-muted" data-animate data-animate-delay="1">
+        {{ '404.subtext' | t }}
+      </p>
+
+      <div class="not-found-page__actions" data-animate data-animate-delay="2">
+        <a href="{{ routes.root_url }}" class="btn btn--primary btn--lg">
+          {{ '404.go_home' | t }}
+        </a>
+        <a href="{{ routes.all_products_collection_url }}" class="btn btn--secondary btn--lg">
+          Ver coleções
+          {%- render 'icon', icon: 'arrow-right' -%}
+        </a>
+      </div>
+
+      <!-- Busca -->
+      <div class="not-found-page__search">
+        <p class="text-muted" style="margin-bottom: var(--space-4);">Ou tente encontrar o que procura:</p>
+        <form action="{{ routes.search_url }}" method="get" role="search" class="search-form">
+          <div class="search-form__input-wrap">
+            <button type="submit" class="search-form__icon" aria-label="{{ 'search.submit' | t }}">
+              {%- render 'icon', icon: 'search' -%}
+            </button>
+            <input
+              type="search"
+              name="q"
+              placeholder="{{ 'search.placeholder' | t }}"
+              class="search-form__input"
+              autocomplete="off"
+            >
+          </div>
+        </form>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Página 404",
+  "tag": "section",
+  "class": "section-main-404"
+}
+{% endschema %}

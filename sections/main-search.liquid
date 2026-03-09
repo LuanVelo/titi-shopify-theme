@@ -1,0 +1,161 @@
+{%- liquid
+  assign search_performed = search.performed
+  assign search_results   = search.results
+  assign search_terms     = search.terms
+-%}
+
+<div class="search-page">
+  <div class="container">
+
+    <!-- Cabeçalho -->
+    <header class="search-header">
+      <h1 class="search-header__title text-display" data-animate>
+        {{ 'search.title' | t }}
+      </h1>
+    </header>
+
+    <!-- Formulário de busca -->
+    <div class="search-form-wrap">
+      <form action="{{ routes.search_url }}" method="get" role="search" class="search-form">
+        <div class="search-form__field">
+          <label class="visually-hidden" for="search-input">{{ 'search.placeholder' | t }}</label>
+          <div class="search-form__input-wrap">
+            <button type="submit" class="search-form__icon" aria-label="{{ 'search.submit' | t }}">
+              {%- render 'icon', icon: 'search' -%}
+            </button>
+            <input
+              type="search"
+              id="search-input"
+              name="q"
+              value="{{ search_terms | escape }}"
+              placeholder="{{ 'search.placeholder' | t }}"
+              class="search-form__input"
+              autocomplete="off"
+              autofocus
+            >
+            {%- if search_terms != blank -%}
+              <a href="{{ routes.search_url }}" class="search-form__clear" aria-label="{{ 'search.clear' | t }}">
+                {%- render 'icon', icon: 'close' -%}
+              </a>
+            {%- endif -%}
+          </div>
+        </div>
+        <!-- Filtrar por tipo -->
+        <input type="hidden" name="type" value="product">
+      </form>
+    </div>
+
+    <!-- Resultados -->
+    {%- if search_performed -%}
+
+      {%- if search_results.size > 0 -%}
+
+        <div class="search-results">
+
+          <p class="search-results__count text-muted">
+            {%- if search.results_count == 1 -%}
+              {{ 'search.results_count.one' | t: count: search.results_count, terms: search_terms }}
+            {%- else -%}
+              {{ 'search.results_count.other' | t: count: search.results_count, terms: search_terms }}
+            {%- endif -%}
+          </p>
+
+          {%- paginate search.results by section.settings.results_per_page -%}
+
+            <div class="collection-grid" id="search-results-grid">
+              {%- for result in search.results -%}
+                {%- case result.object_type -%}
+                  {%- when 'product' -%}
+                    {%- render 'product-card', product: result -%}
+                  {%- when 'article' -%}
+                    <article class="article-card">
+                      <div class="article-card__content">
+                        <p class="badge badge--muted">Artigo</p>
+                        <h2 class="article-card__title">
+                          <a href="{{ result.url }}" class="article-card__title-link">{{ result.title }}</a>
+                        </h2>
+                        {%- if result.excerpt != blank -%}
+                          <p class="article-card__excerpt text-muted">{{ result.excerpt | strip_html | truncate: 120 }}</p>
+                        {%- endif -%}
+                      </div>
+                    </article>
+                  {%- when 'page' -%}
+                    <div class="search-result-page">
+                      <p class="badge badge--muted">Página</p>
+                      <h2><a href="{{ result.url }}">{{ result.title }}</a></h2>
+                      {%- if result.content != blank -%}
+                        <p class="text-muted">{{ result.content | strip_html | truncate: 120 }}</p>
+                      {%- endif -%}
+                    </div>
+                {%- endcase -%}
+              {%- endfor -%}
+            </div>
+
+            <!-- Paginação -->
+            {%- if paginate.pages > 1 -%}
+              <nav class="pagination" aria-label="Paginação dos resultados" style="margin-top: var(--space-16); display: flex; justify-content: center; gap: var(--space-2);">
+                {%- if paginate.previous -%}
+                  <a href="{{ paginate.previous.url }}" class="btn btn--secondary btn--sm">← Anterior</a>
+                {%- endif -%}
+                {%- for part in paginate.parts -%}
+                  {%- if part.is_link -%}
+                    <a href="{{ part.url }}" class="btn btn--secondary btn--sm">{{ part.title }}</a>
+                  {%- else -%}
+                    <span class="btn btn--secondary btn--sm" aria-current="page" style="border-color: var(--color-gold); color: var(--color-gold);">{{ part.title }}</span>
+                  {%- endif -%}
+                {%- endfor -%}
+                {%- if paginate.next -%}
+                  <a href="{{ paginate.next.url }}" class="btn btn--secondary btn--sm">Próxima →</a>
+                {%- endif -%}
+              </nav>
+            {%- endif -%}
+
+          {%- endpaginate -%}
+
+        </div>
+
+      {%- else -%}
+
+        <!-- Sem resultados -->
+        <div class="search-empty">
+          <p class="search-empty__message text-muted">
+            {{ 'search.no_results' | t: terms: search_terms }}
+          </p>
+          <div class="search-empty__suggestions">
+            <p>{{ 'search.suggestions' | t }}:</p>
+            <ul>
+              <li>Verifique a ortografia das palavras</li>
+              <li>Tente termos mais gerais</li>
+              <li>Use menos palavras na busca</li>
+            </ul>
+          </div>
+          <a href="{{ routes.all_products_collection_url }}" class="btn btn--secondary" style="margin-top: var(--space-8);">
+            Ver todos os produtos
+          </a>
+        </div>
+
+      {%- endif -%}
+
+    {%- endif -%}
+
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Busca",
+  "tag": "section",
+  "class": "section-main-search",
+  "settings": [
+    {
+      "type": "range",
+      "id": "results_per_page",
+      "label": "Resultados por página",
+      "min": 6,
+      "max": 24,
+      "step": 6,
+      "default": 12
+    }
+  ]
+}
+{% endschema %}

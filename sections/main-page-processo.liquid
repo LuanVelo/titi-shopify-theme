@@ -1,0 +1,300 @@
+<!-- Seção: "Como Fazemos" — narrativa do processo de criação -->
+
+<!-- Hero da página processo -->
+<header class="processo-hero">
+  <div class="container">
+    <p class="processo-hero__eyebrow text-muted" data-animate>
+      {{ section.settings.eyebrow | default: 'Do conceito à luz' }}
+    </p>
+    <h1 class="processo-hero__title text-display" data-animate data-animate-delay="1">
+      {{ section.settings.title | default: page.title }}
+    </h1>
+    <p class="processo-hero__subtitle" data-animate data-animate-delay="2">
+      {{ section.settings.subtitle | default: 'Cada luminária é projetada, modelada e impressa à mão — com tecnologia de ponta e obsessão pelos detalhes.' }}
+    </p>
+  </div>
+</header>
+
+<!-- Imagem hero / vídeo intro -->
+{%- if section.settings.hero_image != blank -%}
+  <div class="processo-hero__media">
+    <img
+      src="{{ section.settings.hero_image | image_url: width: 1600 }}"
+      alt="{{ section.settings.hero_image.alt | escape | default: 'Processo de criação Titi Luminárias' }}"
+      width="1600"
+      height="700"
+      loading="eager"
+      class="processo-hero__img"
+    >
+    {%- if section.settings.hero_caption != blank -%}
+      <p class="processo-hero__caption text-muted">{{ section.settings.hero_caption }}</p>
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+<!-- Timeline do processo -->
+<div class="container">
+  <div class="processo-timeline">
+
+    {%- for block in section.blocks -%}
+      {%- case block.type -%}
+
+        {%- when 'step' -%}
+          <div class="processo-step" {{ block.shopify_attributes }}>
+
+            <div class="processo-step__number" aria-hidden="true">
+              {{ forloop.index | prepend: '0' | slice: -2, 2 }}
+            </div>
+
+            <div class="processo-step__content">
+
+              {%- if block.settings.image != blank -%}
+                <div class="processo-step__image-wrap">
+                  <img
+                    src="{{ block.settings.image | image_url: width: 800 }}"
+                    alt="{{ block.settings.image.alt | escape | default: block.settings.title }}"
+                    width="800"
+                    height="540"
+                    loading="lazy"
+                    class="processo-step__image"
+                  >
+                </div>
+              {%- endif -%}
+
+              <div class="processo-step__text">
+                <h2 class="processo-step__title text-display">
+                  {{ block.settings.title }}
+                </h2>
+                <div class="processo-step__body rte">
+                  {{ block.settings.text }}
+                </div>
+                {%- if block.settings.stat != blank -%}
+                  <div class="processo-step__stat">
+                    <span class="processo-step__stat-number text-display">{{ block.settings.stat }}</span>
+                    <span class="processo-step__stat-label text-muted">{{ block.settings.stat_label }}</span>
+                  </div>
+                {%- endif -%}
+              </div>
+
+            </div>
+
+          </div>
+
+        {%- when 'divider' -%}
+          <div class="processo-divider" {{ block.shopify_attributes }}>
+            <hr class="processo-divider__line">
+            {%- if block.settings.label != blank -%}
+              <span class="processo-divider__label text-muted">{{ block.settings.label }}</span>
+            {%- endif -%}
+          </div>
+
+      {%- endcase -%}
+    {%- endfor -%}
+
+  </div>
+</div>
+
+<!-- Seção de materiais -->
+{%- if section.settings.materials_title != blank -%}
+  <div class="processo-materials">
+    <div class="container">
+      <h2 class="processo-materials__title text-display" data-animate>
+        {{ section.settings.materials_title }}
+      </h2>
+      {%- if section.settings.materials_text != blank -%}
+        <div class="processo-materials__text rte">
+          {{ section.settings.materials_text }}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+
+<!-- CTA final -->
+{%- if section.settings.cta_title != blank -%}
+  <div class="processo-cta">
+    <div class="container">
+      <div class="processo-cta__inner">
+        <h2 class="processo-cta__title text-display" data-animate>
+          {{ section.settings.cta_title }}
+        </h2>
+        {%- if section.settings.cta_text != blank -%}
+          <p class="processo-cta__text text-muted">{{ section.settings.cta_text }}</p>
+        {%- endif -%}
+        {%- if section.settings.cta_label != blank and section.settings.cta_url != blank -%}
+          <a href="{{ section.settings.cta_url }}" class="btn btn--primary btn--lg">
+            {{ section.settings.cta_label }}
+            {%- render 'icon', icon: 'arrow-right' -%}
+          </a>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Página — Como Fazemos",
+  "tag": "section",
+  "class": "section-main-page-processo",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Hero"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Texto acima do título",
+      "default": "Do conceito à luz"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Título",
+      "default": "Como Fazemos"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Subtítulo"
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_image",
+      "label": "Imagem hero"
+    },
+    {
+      "type": "text",
+      "id": "hero_caption",
+      "label": "Legenda da imagem hero"
+    },
+    {
+      "type": "header",
+      "content": "Materiais"
+    },
+    {
+      "type": "text",
+      "id": "materials_title",
+      "label": "Título da seção de materiais"
+    },
+    {
+      "type": "richtext",
+      "id": "materials_text",
+      "label": "Texto sobre materiais"
+    },
+    {
+      "type": "header",
+      "content": "Call to Action"
+    },
+    {
+      "type": "text",
+      "id": "cta_title",
+      "label": "Título do CTA"
+    },
+    {
+      "type": "textarea",
+      "id": "cta_text",
+      "label": "Texto do CTA"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "Texto do botão"
+    },
+    {
+      "type": "url",
+      "id": "cta_url",
+      "label": "URL do botão"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Etapa do Processo",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Imagem da etapa"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Título da etapa"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Descrição da etapa"
+        },
+        {
+          "type": "text",
+          "id": "stat",
+          "label": "Número de destaque (ex: 72h)"
+        },
+        {
+          "type": "text",
+          "id": "stat_label",
+          "label": "Legenda do número"
+        }
+      ]
+    },
+    {
+      "type": "divider",
+      "name": "Divisor",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Rótulo opcional"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Página — Como Fazemos",
+      "blocks": [
+        {
+          "type": "step",
+          "settings": {
+            "title": "Design & Conceito",
+            "text": "<p>Cada peça começa como um conceito digital. Nosso designer cria modelos 3D paramétricos que exploram geometria, luz e sombra antes de qualquer material ser utilizado.</p>"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "title": "Modelagem 3D",
+            "text": "<p>Os arquivos são refinados com precisão milimétrica usando software paramétrico. Cada detalhe é otimizado para a impressão e para o comportamento da luz.</p>"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "title": "Impressão",
+            "text": "<p>A impressão acontece em camadas de 0,1mm com filamentos de alta performance. O processo leva entre 8 e 72 horas dependendo da complexidade da peça.</p>",
+            "stat": "0,1mm",
+            "stat_label": "espessura de camada"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "title": "Acabamento & Montagem",
+            "text": "<p>Após a impressão, cada peça passa por processo de lixamento, tratamento e montagem manual dos componentes elétricos certificados.</p>"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "title": "Controle de Qualidade",
+            "text": "<p>Toda luminária é testada individualmente antes do envio. Verificamos estrutura, elétrica e aparência visual antes de empacotar com cuidado para entrega.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

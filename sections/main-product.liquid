@@ -1,0 +1,291 @@
+{%- liquid
+  assign current_variant   = product.selected_or_first_available_variant
+  assign product_form_id   = 'product-form-' | append: product.id
+  assign first_3d_image    = product.media | where: "media_type", "model" | first
+-%}
+
+<!-- Dados da produto para JS (variações) -->
+<script id="product-json" type="application/json">
+  {{ product | json }}
+</script>
+
+<div class="product-page">
+  <div class="container">
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <ol class="breadcrumb__list">
+        <li><a href="{{ routes.root_url }}" class="breadcrumb__link">Início</a></li>
+        {%- if collection -%}
+          <li>
+            <a href="{{ collection.url }}" class="breadcrumb__link">{{ collection.title }}</a>
+          </li>
+        {%- endif -%}
+        <li aria-current="page">{{ product.title }}</li>
+      </ol>
+    </nav>
+
+    <!-- Layout: galeria + info -->
+    <div class="product__layout">
+
+      <!-- ── Galeria ───────────────────────────────────── -->
+      <div class="product__gallery-wrap" id="product-gallery">
+
+        <!-- Imagem principal -->
+        <div class="product__gallery-main">
+          {%- if product.featured_image != blank -%}
+            <img
+              id="product-main-image"
+              src="{{ product.featured_image | image_url: width: 900 }}"
+              alt="{{ product.featured_image.alt | escape | default: product.title }}"
+              width="900"
+              height="1125"
+              loading="eager"
+              fetchpriority="high"
+              class="product__gallery-img"
+            >
+          {%- endif -%}
+        </div>
+
+        <!-- Miniaturas -->
+        {%- if product.images.size > 1 -%}
+          <div class="product__gallery-thumbs" role="list" aria-label="Miniaturas do produto">
+            {%- for image in product.images -%}
+              <button
+                class="product__gallery-thumb{% if forloop.first %} is-active{% endif %}"
+                data-image-url="{{ image | image_url: width: 900 }}"
+                data-image-alt="{{ image.alt | escape | default: product.title }}"
+                aria-label="Imagem {{ forloop.index }} de {{ product.images.size }}"
+                type="button"
+                role="listitem"
+              >
+                <img
+                  src="{{ image | image_url: width: 150 }}"
+                  alt="{{ image.alt | escape }}"
+                  width="72"
+                  height="90"
+                  loading="lazy"
+                >
+              </button>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+
+      </div>
+
+      <!-- ── Informações ────────────────────────────────── -->
+      <div class="product__info" id="product-info">
+
+        <!-- Badge -->
+        <div class="product__badges">
+          {%- if product.tags contains 'edicao-limitada' or product.tags contains 'edição-limitada' -%}
+            <span class="badge badge--gold">{{ 'products.product.limited_edition' | t }}</span>
+          {%- elsif product.tags contains 'esgotado' or product.available == false -%}
+            <span class="badge badge--muted">{{ 'products.product.sold_out' | t }}</span>
+          {%- else -%}
+            <span class="badge badge--muted">{{ 'products.product.made_to_order' | t }}</span>
+          {%- endif -%}
+        </div>
+
+        <!-- Nome -->
+        <h1 class="product__title text-display">{{ product.title }}</h1>
+
+        <!-- Preço -->
+        <div class="product__price" id="product-price">
+          {%- if current_variant.compare_at_price > current_variant.price -%}
+            <span class="product__price-compare">
+              <s>{{ current_variant.compare_at_price | money }}</s>
+            </span>
+          {%- endif -%}
+          <span class="product__price-current">
+            {{ current_variant.price | money }}
+          </span>
+        </div>
+
+        <!-- Formulário -->
+        {%- form 'product', product, id: product_form_id, class: 'product__form' -%}
+
+          <!-- Variações -->
+          {%- unless product.has_only_default_variant -%}
+            <div class="product__variants">
+              {%- for option in product.options_with_values -%}
+                <div class="product__variant-group">
+                  <label
+                    class="product__variant-label form-label"
+                    for="option-{{ option.position }}"
+                  >
+                    {{ option.name }}
+                    <span class="product__variant-selected" id="option-selected-{{ option.position }}">
+                      — {{ option.selected_value }}
+                    </span>
+                  </label>
+
+                  <select
+                    id="option-{{ option.position }}"
+                    name="options[{{ option.name | escape }}]"
+                    class="form-input product__variant-select"
+                    data-option-position="{{ option.position }}"
+                    aria-label="{{ option.name }}"
+                  >
+                    {%- for value in option.values -%}
+                      <option
+                        value="{{ value | escape }}"
+                        {% if value == option.selected_value %}selected{% endif %}
+                      >
+                        {{ value }}
+                      </option>
+                    {%- endfor -%}
+                  </select>
+                </div>
+              {%- endfor -%}
+
+              <input
+                type="hidden"
+                name="id"
+                id="product-variant-id"
+                value="{{ current_variant.id }}"
+              >
+            </div>
+          {%- else -%}
+            <input type="hidden" name="id" value="{{ current_variant.id }}">
+          {%- endunless -%}
+
+          <!-- Prazo de produção -->
+          <div class="product__production-time" aria-label="Prazo de produção">
+            {{ 'products.product.production_time' | t: days: section.settings.production_days | default: 'Produzido em ~15 dias úteis' }}
+          </div>
+
+          <!-- CTAs -->
+          <div class="product__cta-group">
+            <button
+              type="submit"
+              name="add"
+              class="btn btn--primary btn--full btn--lg product__btn-add"
+              id="product-add-btn"
+              {% unless current_variant.available %}disabled{% endunless %}
+            >
+              {%- if current_variant.available -%}
+                {{ 'products.product.add_to_cart' | t }}
+              {%- else -%}
+                {{ 'products.product.sold_out' | t }}
+              {%- endif -%}
+            </button>
+
+            <button
+              type="button"
+              class="btn btn--secondary btn--full product__btn-wishlist"
+              aria-label="{{ 'products.product.wishlist' | t }}"
+            >
+              {%- render 'icon', icon: 'heart' -%}
+              {{ 'products.product.wishlist' | t }}
+            </button>
+          </div>
+
+        {%- endform -%}
+
+        <!-- Tabs: descrição, specs, cuidados, envio -->
+        <div class="product__tabs" role="region" aria-label="Informações do produto">
+
+          <div class="product__tabs-nav" role="tablist">
+            <button class="product__tab-btn is-active" role="tab" aria-selected="true"  aria-controls="tab-description"   data-tab="description">   {{ 'products.product.description'    | t }}</button>
+            <button class="product__tab-btn"            role="tab" aria-selected="false" aria-controls="tab-specifications" data-tab="specifications">{{ 'products.product.specifications' | t }}</button>
+            <button class="product__tab-btn"            role="tab" aria-selected="false" aria-controls="tab-care"           data-tab="care">          {{ 'products.product.care'           | t }}</button>
+            <button class="product__tab-btn"            role="tab" aria-selected="false" aria-controls="tab-shipping"       data-tab="shipping">      {{ 'products.product.shipping'       | t }}</button>
+          </div>
+
+          <div class="product__tab-panels">
+
+            <div class="product__tab-panel is-active" id="tab-description" role="tabpanel">
+              <div class="rte product__description">
+                {{ product.description }}
+              </div>
+            </div>
+
+            <div class="product__tab-panel" id="tab-specifications" role="tabpanel">
+              <div class="rte product__specs">
+                {%- if section.settings.default_specs != blank -%}
+                  {{ section.settings.default_specs }}
+                {%- else -%}
+                  <p class="text-muted">Consulte as especificações técnicas na descrição do produto.</p>
+                {%- endif -%}
+              </div>
+            </div>
+
+            <div class="product__tab-panel" id="tab-care" role="tabpanel">
+              <div class="rte product__care">
+                {%- if section.settings.care_instructions != blank -%}
+                  {{ section.settings.care_instructions }}
+                {%- else -%}
+                  <ul>
+                    <li>Limpe com pano seco e macio</li>
+                    <li>Evite exposição à umidade excessiva</li>
+                    <li>Não use produtos químicos abrasivos</li>
+                    <li>Instale em superfície firme com parafusos adequados</li>
+                    <li>Use lâmpadas dentro da especificação indicada na etiqueta</li>
+                  </ul>
+                {%- endif -%}
+              </div>
+            </div>
+
+            <div class="product__tab-panel" id="tab-shipping" role="tabpanel">
+              <div class="rte product__shipping">
+                {%- if section.settings.shipping_info != blank -%}
+                  {{ section.settings.shipping_info }}
+                {%- else -%}
+                  <ul>
+                    <li>Produção em ~{{ section.settings.production_days | default: 15 }} dias úteis após confirmação do pagamento</li>
+                    <li>Envio por transportadora especializada com rastreamento completo</li>
+                    <li>Embalagem reforçada e personalizada para proteção total da peça</li>
+                    <li>Frete calculado no checkout conforme CEP de destino</li>
+                    <li>Dúvidas? Entre em contato antes de fazer o pedido</li>
+                  </ul>
+                {%- endif -%}
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- JS específico da página de produto -->
+<script src="{{ 'product.js' | asset_url }}" defer="defer"></script>
+
+{% schema %}
+{
+  "name": "Produto",
+  "tag": "section",
+  "class": "section-main-product",
+  "settings": [
+    {
+      "type": "range",
+      "id": "production_days",
+      "label": "Prazo de produção (dias úteis)",
+      "min": 5,
+      "max": 30,
+      "step": 1,
+      "default": 15
+    },
+    {
+      "type": "richtext",
+      "id": "default_specs",
+      "label": "Especificações técnicas padrão",
+      "info": "Exibido na aba 'Especificações' quando o produto não tem specs próprias"
+    },
+    {
+      "type": "richtext",
+      "id": "care_instructions",
+      "label": "Instruções de cuidado padrão"
+    },
+    {
+      "type": "richtext",
+      "id": "shipping_info",
+      "label": "Informações de envio padrão"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,101 @@
+<div class="auth-page">
+  <div class="container container--narrow">
+
+    <div class="auth-card">
+
+      <header class="auth-card__header">
+        <h1 class="auth-card__title text-display">{{ 'customer.register.title' | t }}</h1>
+        <p class="auth-card__subtitle text-muted">{{ 'customer.register.subtitle' | t }}</p>
+      </header>
+
+      <!-- Mensagem de erro -->
+      {%- if form.errors -%}
+        <div class="auth-error" role="alert">
+          {{ form.errors | default_errors }}
+        </div>
+      {%- endif -%}
+
+      {%- form 'create_customer' -%}
+
+        <div class="auth-card__name-row">
+          <div class="form-field">
+            <label class="form-label" for="register-first-name">{{ 'customer.register.first_name' | t }}</label>
+            <input
+              type="text"
+              id="register-first-name"
+              name="customer[first_name]"
+              autocomplete="given-name"
+              class="form-input"
+              value="{{ form.first_name }}"
+              autofocus
+            >
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="register-last-name">{{ 'customer.register.last_name' | t }}</label>
+            <input
+              type="text"
+              id="register-last-name"
+              name="customer[last_name]"
+              autocomplete="family-name"
+              class="form-input"
+              value="{{ form.last_name }}"
+            >
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="register-email">{{ 'customer.register.email' | t }}</label>
+          <input
+            type="email"
+            id="register-email"
+            name="customer[email]"
+            autocomplete="email"
+            autocapitalize="off"
+            autocorrect="off"
+            class="form-input"
+            required
+            value="{{ form.email }}"
+          >
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="register-password">{{ 'customer.register.password' | t }}</label>
+          <input
+            type="password"
+            id="register-password"
+            name="customer[password]"
+            autocomplete="new-password"
+            class="form-input"
+            required
+          >
+          <p class="form-hint text-muted">{{ 'customer.register.password_hint' | t }}</p>
+        </div>
+
+        <div class="auth-card__actions">
+          <button type="submit" class="btn btn--primary btn--full btn--lg">
+            {{ 'customer.register.submit' | t }}
+          </button>
+        </div>
+
+      {%- endform -%}
+
+      <div class="auth-card__footer">
+        <p class="text-muted">{{ 'customer.register.have_account' | t }}</p>
+        <a href="{{ routes.account_login_url }}" class="auth-card__switch-link">
+          {{ 'customer.register.login' | t }}
+          {%- render 'icon', icon: 'arrow-right' -%}
+        </a>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Cadastro",
+  "tag": "section",
+  "class": "section-main-register"
+}
+{% endschema %}

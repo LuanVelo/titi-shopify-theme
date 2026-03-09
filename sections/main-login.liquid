@@ -1,0 +1,80 @@
+<div class="auth-page">
+  <div class="container container--narrow">
+
+    <div class="auth-card">
+
+      <header class="auth-card__header">
+        <h1 class="auth-card__title text-display">{{ 'customer.login.title' | t }}</h1>
+        <p class="auth-card__subtitle text-muted">{{ 'customer.login.subtitle' | t }}</p>
+      </header>
+
+      <!-- Mensagem de erro -->
+      {%- if form.errors -%}
+        <div class="auth-error" role="alert">
+          {{ form.errors | default_errors }}
+        </div>
+      {%- endif -%}
+
+      {%- form 'customer_login' -%}
+
+        <div class="form-field">
+          <label class="form-label" for="customer-email">{{ 'customer.login.email' | t }}</label>
+          <input
+            type="email"
+            id="customer-email"
+            name="customer[email]"
+            autocomplete="email"
+            autocapitalize="off"
+            autocorrect="off"
+            class="form-input"
+            required
+            value="{{ form.email }}"
+            autofocus
+          >
+        </div>
+
+        <div class="form-field">
+          <div class="form-label-row">
+            <label class="form-label" for="customer-password">{{ 'customer.login.password' | t }}</label>
+            <a href="{{ routes.account_recover_url }}" class="form-label-link text-muted">
+              {{ 'customer.login.forgot_password' | t }}
+            </a>
+          </div>
+          <input
+            type="password"
+            id="customer-password"
+            name="customer[password]"
+            autocomplete="current-password"
+            class="form-input"
+            required
+          >
+        </div>
+
+        <div class="auth-card__actions">
+          <button type="submit" class="btn btn--primary btn--full btn--lg">
+            {{ 'customer.login.submit' | t }}
+          </button>
+        </div>
+
+      {%- endform -%}
+
+      <div class="auth-card__footer">
+        <p class="text-muted">{{ 'customer.login.no_account' | t }}</p>
+        <a href="{{ routes.account_register_url }}" class="auth-card__switch-link">
+          {{ 'customer.login.register' | t }}
+          {%- render 'icon', icon: 'arrow-right' -%}
+        </a>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Login",
+  "tag": "section",
+  "class": "section-main-login"
+}
+{% endschema %}
