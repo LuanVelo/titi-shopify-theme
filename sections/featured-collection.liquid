@@ -1,7 +1,11 @@
 {%- liquid
   assign collection = section.settings.collection
-  assign products   = collection.products | default: (collections.all.products)
   assign limit      = section.settings.products_limit | default: 4
+  if collection != blank
+    assign products = collection.products
+  else
+    assign products = collections.all.products
+  endif
 -%}
 
 <section class="section featured-collection{% if section.settings.surface %} section--surface{% endif %}">
